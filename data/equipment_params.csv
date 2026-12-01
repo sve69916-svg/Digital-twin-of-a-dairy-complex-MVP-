@@ -1,0 +1,5 @@
+﻿parameter;value;unit;min;max;source;comment
+parlor_capacity_cows_per_hour;60;head/hour;40;80;synthetic;пропускная способность
+milking_sessions_per_day;2;sessions/day;2;3;synthetic;число доений
+session_duration_hours;6;hours;4;8;synthetic;длительность смены
+working_hours_per_day;11;hours;10;20;synthetic;рабочий день зала (сокращён для демонстрации ограничения)

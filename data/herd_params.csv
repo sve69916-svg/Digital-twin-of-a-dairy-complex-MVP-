@@ -1,0 +1,12 @@
+﻿parameter;value;unit;min;max;source;comment
+total_cows;400;head;300;600;synthetic;базовое поголовье
+lactating_share;0.8;fraction;0.7;0.85;synthetic;дойные
+dry_share;0.13;fraction;0.1;0.15;synthetic;сухостой
+fresh_share;0.07;fraction;0.05;0.1;synthetic;новотельные
+avg_yield_lactating;28.0;l/head/day;22;35;synthetic;удой дойных
+avg_yield_fresh;20.0;l/head/day;15;25;synthetic;удой новотельных
+lactation_days;305;days;280;320;synthetic;длина лактации
+dry_period_days;60;days;50;70;synthetic;сухостой
+calving_interval_days;400;days;380;420;synthetic;межотельный
+cull_rate_annual;0.3;fraction/year;0.2;0.35;synthetic;выбраковка
+conception_rate;0.55;fraction;0.4;0.65;synthetic;оплодотворяемость

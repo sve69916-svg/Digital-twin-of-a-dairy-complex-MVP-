@@ -1,0 +1,4 @@
+﻿scenario_id;name;herd_multiplier;cull_rate_override;description
+base;Базовый;1.0;;контрольная база
+herd_plus_10;+10% поголовья;1.1;;FR-006: рост стада
+early_refresh;Раннее обновление;1.0;0.38;FR-007: повышенная выбраковка

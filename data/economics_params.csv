@@ -1,0 +1,7 @@
+﻿parameter;value;unit;min;max;source;comment
+milk_price;32.0;rub/l;25;40;synthetic;цена реализации
+feed_cost_per_head_day;180.0;rub/head/day;140;220;synthetic;корма
+labor_cost_per_head_day;60.0;rub/head/day;45;80;synthetic;персонал
+energy_cost_per_head_day;25.0;rub/head/day;18;35;synthetic;энергия
+maintenance_cost_per_head_day;15.0;rub/head/day;10;25;synthetic;обслуживание
+fixed_costs_per_day;20000;rub/day;15000;30000;synthetic;постоянные расходы

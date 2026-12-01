@@ -1,0 +1,7 @@
+﻿parameter;value;unit;frequency;source;comment
+capex_development;300000;rub;once;synthetic;разработка MVP
+capex_infrastructure;50000;rub;once;synthetic;ноутбуки/ПО
+opex_annual;60000;rub/year;yearly;synthetic;поддержка
+expected_annual_effect;120000;rub/year;yearly;assumption;5% экономии кормов (допущение)
+roi_3y;-48.57;%;calc;calculated;(эффект-OPEX)*3-CAPEX / CAPEX
+payback_years;5.83;years;calc;calculated;CAPEX / (эффект-OPEX)
