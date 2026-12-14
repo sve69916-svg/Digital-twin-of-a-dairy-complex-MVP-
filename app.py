@@ -14,21 +14,17 @@ except (FileNotFoundError, DataValidationError) as exc:
     st.error(f"Ошибка загрузки исходных данных: {exc}")
     st.stop()
 
-# --- Боковая панель управления ---
 st.sidebar.header("Источник исходных данных")
 
-farm_options = ["Базовые нормативы (из таблиц)"] + sorted(list(inputs["excel_farms"].keys()))
-default_idx = farm_options.index("ЖК Бобров") if "ЖК Бобров" in farm_options else 0
-
+farm_options = ["Базовые нормативы ТЗ (800 голов)"] + sorted(list(inputs["excel_farms"].keys()))
 selected_farm = st.sidebar.selectbox(
-    "Выберите хозяйство из новой базы:",
+    "Выберите набор данных:",
     options=farm_options,
-    index=default_idx,
+    index=0,
 )
 
-# Берём базовые параметры и при выборе хозяйства подставляем реальные цифры из Excel
 base_herd = dict(inputs["herd"])
-if selected_farm != "Базовые нормативы (из таблиц)":
+if selected_farm != "Базовые нормативы ТЗ (800 голов)":
     farm_info = inputs["excel_farms"][selected_farm]
     base_herd.update({
         "total_cows": farm_info["total_cows"],
@@ -44,9 +40,9 @@ st.sidebar.header("Параметры расчёта")
 horizon_days = st.sidebar.slider("Горизонт расчёта (дней)", min_value=30, max_value=365, value=365, step=5)
 seed = st.sidebar.number_input("Начальное значение генератора", min_value=1, max_value=99999, value=42, step=1)
 enforce_cap = st.sidebar.checkbox(
-    "Жёстко ограничивать выпуск пропускной способностью зала",
-    value=False,
-    help="Если галочка включена, молоко сверх мощности доильного зала не попадает в реализацию.",
+    "Ограничивать выпуск пропускной способностью зала",
+    value=True,
+    help="Физический режим: молоко сверх суточной мощности доильного зала не попадает в реализацию и выручку.",
 )
 
 st.sidebar.subheader("Ручная настройка параметров")
@@ -55,14 +51,12 @@ custom_cows = st.sidebar.number_input(
     min_value=10,
     max_value=100000,
     value=int(base_herd["total_cows"]),
-    step=50,
-    help="Можно ввести любое количество коров с клавиатуры.",
+    step=40,
 )
 
-# Для крупных комплексов из новой базы (2000–7000 голов) автоматически масштабируем базовую мощность зала
 default_parlor_cap = float(inputs["equipment"]["parlor_capacity_cows_per_hour"])
-if custom_cows > 800 and default_parlor_cap < 100:
-    default_parlor_cap = round(custom_cows / 12.0, 0)
+if custom_cows > 1200 and default_parlor_cap <= 100:
+    default_parlor_cap = round(custom_cows / 8.0, 0)
 
 custom_parlor_cap = st.sidebar.number_input(
     "Пропускная способность зала (голов/час)",
@@ -93,7 +87,6 @@ equip_cfg = dict(
 )
 econ_cfg = dict(inputs["economics"], milk_price=float(custom_milk_price))
 
-# --- Прогон всех сценариев ---
 results = {}
 for _, row in inputs["scenarios"].iterrows():
     cull_ov = float(row["cull_rate_override"]) if pd.notna(row["cull_rate_override"]) else None
@@ -113,13 +106,12 @@ for _, row in inputs["scenarios"].iterrows():
 base_key = "base" if "base" in results else list(results.keys())[0]
 base_res = results[base_key]
 
-# --- Вкладки интерфейса ---
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "1. Обзор комплекса",
     "2. Данные и параметры",
     "3. Сравнение сценариев",
     "4. Экономика и окупаемость",
-    "5. Допущения и пробелы данных",
+    "5. Допущения и проверки",
 ])
 
 with tab1:
@@ -157,16 +149,16 @@ with tab1:
 
 with tab2:
     if not inputs["excel_summary"].empty:
-        st.subheader("Реальные показатели хозяйств из новой базы данных")
+        st.subheader("Реальные показатели хозяйств из выгрузки Excel")
         st.dataframe(inputs["excel_summary"], use_container_width=True)
 
-    st.subheader("Базовые нормативные таблицы")
+    st.subheader("Базовые нормативные таблицы (согласованы с ТЗ)")
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown("**Нормативы по стаду**")
+        st.markdown("**Нормативы по стаду (`herd_params.csv`)**")
         st.dataframe(inputs["raw_tables"]["herd"], use_container_width=True)
     with col_b:
-        st.markdown("**Нормативы по оборудованию**")
+        st.markdown("**Нормативы по оборудованию (`equipment_params.csv`)**")
         st.dataframe(inputs["raw_tables"]["equipment"], use_container_width=True)
 
     st.markdown("**Первые 10 коров в очереди на доение (по приоритету)**")
@@ -217,32 +209,36 @@ with tab3:
 
 with tab4:
     st.subheader("Экономика производства и окупаемость внедрения программы")
-    st.info("Операционная прибыль фермы и окупаемость затрат на цифровой двойник рассчитываются раздельно.")
+    st.info("Согласно разделу 6.1 ТЗ, операционная прибыль фермы и инвестиционная окупаемость ПО считаются раздельно.")
 
     benefit_slider = st.slider(
         "Ожидаемый годовой эффект от внедрения системы (руб./год)",
-        min_value=60000,
-        max_value=2000000,
+        min_value=240000,
+        max_value=1200000,
         value=int(inputs["implementation"]["expected_annual_effect"]),
-        step=20000,
+        step=60000,
     )
     roi_data = calculate_implementation_roi(inputs["implementation"], annual_effect_override=benefit_slider)
 
     r1, r2, r3, r4 = st.columns(4)
-    r1.metric("Капитальные затраты", f"{roi_data['capex_total_rub']:,.0f} руб.".replace(",", " "))
-    r2.metric("Чистый годовой эффект", f"{roi_data['net_annual_effect_rub']:,.0f} руб.".replace(",", " "))
-    r3.metric("Доходность за 3 года", f"{roi_data['roi_3y_pct']}%")
+    r1.metric("Капитальные затраты (CAPEX)", f"{roi_data['capex_total_rub']:,.0f} руб.".replace(",", " "))
+    r2.metric("С резервом 10% (раздел 6.7 ТЗ)", f"{roi_data['initial_with_reserve_rub']:,.0f} руб.".replace(",", " "))
+    r3.metric("Годовой ROI / за 3 года", f"{roi_data['roi_1y_pct']}% / {roi_data['roi_3y_pct']}%")
     payback_str = f"{roi_data['payback_years']} лет" if roi_data["payback_years"] else "Не окупается"
     r4.metric("Срок окупаемости", payback_str)
 
 with tab5:
-    st.subheader("Допущения модели и анализ полноты исходных данных")
+    st.subheader("Допущения модели и границы прототипа")
     st.markdown("""
-- **Источники данных:** показатели поголовья, удоев и выбытия загружаются из реальной базы предприятий (`digital_twin_data2.xlsx`), а отсутствующие в выгрузке тарифы и характеристики оборудования восполняются нормативными таблицами.
-- **Воспроизводимость:** при одинаковых входных параметрах и начальном значении генератора модель выдаёт полностью повторяемый результат.
-- **Масштабирование:** модель корректно пересчитывает нагрузку и экономику для стада любого размера — от малых ферм до крупных комплексов на несколько тысяч голов.
+- **Сведение параметров с ТЗ и презентацией:** базовые таблицы настроены на контрольный комплекс (800 голов, удой 25 л/сут., цена 35 руб./л, корма 300 руб./гол./сут., зал 100 гол./ч, 18 ч/сут., CAPEX 900 тыс. руб., резерв 10%).
+- **Связь физики и экономики:** по умолчанию включено физическое ограничение мощности доильного зала — при перегрузке зала сверх 100% избыточный объём молока не попадает в реализацию, но затраты на содержание всего стада сохраняются.
+- **Упрощения агентной модели:**
+  1. Численность стада поддерживается постоянной — выбывшая корова заменяется новотельной нетелью, приплод отдельно не увеличивает общее поголовье.
+  2. Суточный удой определяется стадией животного (новотельная / основная дойная / сухостойная) без лактационной кривой по дням.
+  3. Динамика индивидуальной заболеваемости животных в базовом контуре не моделируется.
+- **Воспроизводимость:** при одинаковых входах и начальном значении генератора результат полностью повторяется.
     """)
 
     if not inputs["data_gaps"].empty:
-        st.markdown("**Протокол проверки полноты данных (из листа пробелов):**")
+        st.markdown("**Протокол проверки полноты данных из Excel (`data_gaps`):**")
         st.dataframe(inputs["data_gaps"], use_container_width=True)
