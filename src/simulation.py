@@ -93,7 +93,6 @@ def run_scenario(
 
         load_info = parlor.evaluate_daily_load(milking_cows)
 
-        # Если включено жёсткое ограничение, срезаем молоко сверх лимита зала
         if enforce_parlor_cap:
             effective_milk = raw_milk_liters * load_info["milkable_ratio"]
         else:
@@ -121,7 +120,6 @@ def run_scenario(
                 max_inseminations=int(herd_params.get("max_inseminations", 5)),
                 daily_cull_prob=daily_cull_prob,
             )
-            # Выбывшую корову сразу заменяем новотельной нетелью
             if culled:
                 culled_total += 1
                 cows[idx] = Cow(

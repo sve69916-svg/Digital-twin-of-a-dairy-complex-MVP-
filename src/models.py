@@ -14,7 +14,7 @@ class Cow:
         fresh_period_days=30,
     ):
         self.cow_id = cow_id
-        self.stage = stage  # fresh, lactating или dry
+        self.stage = stage
         self.days_in_stage = days_in_stage
         self.lactation_num = lactation_num
         self.inseminations = inseminations
@@ -31,7 +31,6 @@ class Cow:
     def milking_priority_weight(self, yield_lactating, yield_fresh):
         if self.stage == "dry":
             return 0.0
-        # Новотельных коров ставим в очередь первыми
         bonus = 15.0 if self.stage == "fresh" else 0.0
         return self.daily_yield(yield_lactating, yield_fresh) + bonus
 
@@ -46,7 +45,6 @@ class Cow:
     ):
         self.days_in_stage += 1
 
-        # Проверяем случайную выбраковку за день
         if rng.random() < daily_cull_prob:
             return True
 
@@ -55,7 +53,6 @@ class Cow:
                 self.stage = "lactating"
 
         elif self.stage == "lactating":
-            # Раз в 21 день пробуем осеменить корову после 60-го дня лактации
             if not self.is_pregnant and self.days_in_stage >= 60 and (self.days_in_stage % 21 == 0):
                 self.inseminations += 1
                 if rng.random() < conception_rate:

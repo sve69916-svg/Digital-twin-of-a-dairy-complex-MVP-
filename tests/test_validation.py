@@ -1,12 +1,15 @@
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 from src.data_loader import load_all_inputs
 from src.models import MilkingParlor
 from src.simulation import run_scenario
 from src.economics import calculate_farm_economics, calculate_implementation_roi
 
+ROOT_DIR = Path(__file__).resolve().parents[1]
+
 
 def test_load_all_inputs_and_keys():
-    inputs = load_all_inputs("data")
+    inputs = load_all_inputs(ROOT_DIR / "data")
     for key in ("herd", "equipment", "economics", "implementation", "scenarios", "excel_farms", "excel_summary", "data_gaps"):
         assert key in inputs
 
@@ -16,7 +19,7 @@ def test_load_all_inputs_and_keys():
 
 
 def test_economics_formulas_and_tz_control():
-    inputs = load_all_inputs("data")
+    inputs = load_all_inputs(ROOT_DIR / "data")
     econ = inputs["economics"]
     equip = inputs["equipment"]
 
@@ -47,7 +50,7 @@ def test_economics_formulas_and_tz_control():
 
 
 def test_parlor_overload_reduces_milk_and_profit():
-    inputs = load_all_inputs("data")
+    inputs = load_all_inputs(ROOT_DIR / "data")
     tight_equip = dict(inputs["equipment"], working_hours_per_day=10.0)
 
     unconstrained = run_scenario(
@@ -65,7 +68,7 @@ def test_parlor_overload_reduces_milk_and_profit():
 
 
 def test_simulation_reproducibility():
-    inputs = load_all_inputs("data")
+    inputs = load_all_inputs(ROOT_DIR / "data")
     r1 = run_scenario("База", inputs["herd"], inputs["equipment"], inputs["economics"], horizon_days=30, seed=42)
     r2 = run_scenario("База", inputs["herd"], inputs["equipment"], inputs["economics"], horizon_days=30, seed=42)
     assert r1["kpi"]["total_milk_l"] == r2["kpi"]["total_milk_l"]
@@ -73,6 +76,6 @@ def test_simulation_reproducibility():
 
 
 def test_app_entrypoint_starts_without_errors():
-    at = AppTest.from_file("app.py")
+    at = AppTest.from_file(str(ROOT_DIR / "app.py"))
     at.run(timeout=30)
     assert not at.exception

@@ -1,12 +1,12 @@
-﻿parameter;value;unit;min;max;source;comment
-total_cows;400;head;300;600;synthetic;базовое поголовье
-lactating_share;0.8;fraction;0.7;0.85;synthetic;дойные
-dry_share;0.13;fraction;0.1;0.15;synthetic;сухостой
-fresh_share;0.07;fraction;0.05;0.1;synthetic;новотельные
-avg_yield_lactating;28.0;l/head/day;22;35;synthetic;удой дойных
-avg_yield_fresh;20.0;l/head/day;15;25;synthetic;удой новотельных
-lactation_days;305;days;280;320;synthetic;длина лактации
-dry_period_days;60;days;50;70;synthetic;сухостой
-calving_interval_days;400;days;380;420;synthetic;межотельный
-cull_rate_annual;0.3;fraction/year;0.2;0.35;synthetic;выбраковка
-conception_rate;0.55;fraction;0.4;0.65;synthetic;оплодотворяемость
+﻿parameter;value;unit;min;max;source;description
+total_cows;800;гол.;10;100000;ТЗ п. 6.2 / Приложение А;Базовое поголовье комплекса
+lactating_share;0.80;доля;0.05;0.95;Принятое допущение;Доля коров в основной лактации
+fresh_share;0.08;доля;0.01;0.30;Принятое допущение;Доля новотельных коров (до 30 дн.)
+dry_share;0.12;доля;0.01;0.40;Принятое допущение;Доля сухостойных коров
+avg_yield_lactating;25.0;л/гол./сут.;5.0;60.0;ТЗ п. 6.2 / Приложение А;Базовый среднесуточный удой дойной коровы
+avg_yield_fresh;25.0;л/гол./сут.;5.0;60.0;ТЗ п. 6.2 / Приложение А;Среднесуточный удой новотельной коровы
+lactation_days;305;дн.;200;400;ТЗ Приложение А;Длительность лактации
+dry_period_days;60;дн.;30;90;ТЗ Приложение А;Длительность сухостойного периода
+conception_rate;0.45;вероятность;0.10;0.90;ТЗ Приложение А;Вероятность успешного осеменения
+max_inseminations;5;раз;1;10;ТЗ Приложение А;Максимум осеменений до выбраковки
+cull_rate_annual;0.25;доля/год;0.05;0.70;ТЗ Приложение А;Годовая вероятность выбраковки по возрасту

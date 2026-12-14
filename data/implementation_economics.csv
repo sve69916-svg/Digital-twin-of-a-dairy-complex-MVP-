@@ -1,7 +1,6 @@
-﻿parameter;value;unit;frequency;source;comment
-capex_development;300000;rub;once;synthetic;разработка MVP
-capex_infrastructure;50000;rub;once;synthetic;ноутбуки/ПО
-opex_annual;60000;rub/year;yearly;synthetic;поддержка
-expected_annual_effect;120000;rub/year;yearly;assumption;5% экономии кормов (допущение)
-roi_3y;-48.57;%;calc;calculated;(эффект-OPEX)*3-CAPEX / CAPEX
-payback_years;5.83;years;calc;calculated;CAPEX / (эффект-OPEX)
+﻿parameter;value;unit;source;description
+capex_development;650000;руб.;ТЗ п. 6.3 / 6.5;Разовые затраты на разработку и адаптацию ПО
+capex_infrastructure;250000;руб.;ТЗ п. 6.3 / 6.5;Подготовка к запуску и первичное подключение данных
+hidden_costs_rate;0.10;доля;ТЗ п. 6.7;Резерв скрытых затрат (10% от CAPEX = 90 000 руб.)
+opex_annual;120000;руб./год;ТЗ п. 6.3 / 6.6;Ежегодное сопровождение, инфраструктура и работа с данными
+expected_annual_effect;600000;руб./год;ТЗ п. 6.3 (средний сценарий);Ожидаемая дополнительная годовая выгода от внедрения (окупаемость 1,88 года <= 2 лет)

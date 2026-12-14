@@ -5,7 +5,6 @@ def calculate_farm_economics(
     econ_params,
     culled_count=0,
 ):
-    # Выручка и статьи затрат по формулам из ТЗ
     revenue = total_milk_liters * econ_params["milk_price"]
     feed_costs = total_cows * days * econ_params["feed_cost_per_head_day"]
     var_milk_costs = total_milk_liters * econ_params.get("other_var_cost_per_liter", 0.0)
@@ -31,7 +30,6 @@ def calculate_farm_economics(
 
 
 def calculate_implementation_roi(impl_params, annual_effect_override=None):
-    # Отдельно считаем окупаемость самого ПО с учётом резерва 10%
     capex = impl_params["capex_development"] + impl_params["capex_infrastructure"]
     hidden_rate = impl_params.get("hidden_costs_rate", 0.10)
     hidden_costs = capex * hidden_rate
